@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#f7f9f8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>Famiglia Budget — Gestione Spese Famiglia &amp; Pianificazione</title>
@@ -68,12 +68,13 @@
     touch-action: manipulation;
   }
 
-  .safe-top {
-    padding-top: max(14px, env(safe-area-inset-top));
+  /* Padding superiore compatto senza barra bianca vuota */
+  .top-bar-pad {
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   .safe-bottom {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -127,21 +128,21 @@
 </head>
 <body class="lg:flex lg:items-center lg:justify-center lg:p-5">
 
-  <!-- Contenitore App (ancorato a inset-0 su mobile per evitare la barra nera in scroll) -->
+  <!-- Contenitore App -->
   <div id="app-shell" class="fixed inset-0 lg:static lg:w-[420px] lg:h-[860px] lg:max-h-[94dvh] bg-[#f7f9f8] lg:rounded-[40px] lg:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] lg:border-[7px] lg:border-slate-900 flex flex-col overflow-hidden">
 
     <!-- ==================== SCHERMATA LOGIN EMAIL ==================== -->
-    <section id="login-screen" class="flex-1 flex flex-col justify-between p-6 safe-top safe-bottom bg-gradient-to-b from-sage-50 via-white to-white overflow-y-auto">
-      <div>
-        <div class="flex items-center justify-between mb-6">
-          <div id="auth-mode-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold">
+    <section id="login-screen" class="flex-1 flex flex-col justify-between p-5 top-bar-pad safe-bottom bg-gradient-to-b from-sage-50 via-white to-white overflow-y-auto">
+      <div class="pt-2">
+        <div class="flex items-center justify-between mb-5">
+          <div id="auth-mode-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold">
             <span class="w-2 h-2 rounded-full bg-sage-500"></span>
             <span id="auth-mode-label">Modalità Locale (Test)</span>
           </div>
           <span class="text-xs font-medium text-slate-400">Famiglia Budget</span>
         </div>
 
-        <div class="mb-7">
+        <div class="mb-6">
           <div class="w-14 h-14 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 mb-4 text-2xl">
             🏡
           </div>
@@ -166,7 +167,6 @@
             />
           </div>
 
-          <!-- Campo Password (visibile automaticamente quando USE_FIREBASE = true) -->
           <div id="login-password-wrapper" class="hidden">
             <label for="login-password-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Password Firebase
@@ -194,7 +194,6 @@
           </button>
         </form>
 
-        <!-- Riquadro di test rapido senza credenziali reali (nascosto quando USE_FIREBASE = true) -->
         <div id="demo-credentials-box" class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Test senza credenziali reali</span>
@@ -222,23 +221,22 @@
     <!-- ==================== APP PRINCIPALE AUTENTICATA ==================== -->
     <div id="main-app" class="hidden flex-1 flex flex-col min-h-0 relative">
 
-      <!-- Header Superiore -->
-      <header class="bg-white border-b border-slate-100 px-4 safe-top pb-2.5 shrink-0 z-10">
-        <div class="flex items-center justify-between mb-2.5">
+      <!-- Header Superiore Compatto (senza banda bianca extra) -->
+      <header class="bg-white border-b border-slate-100 px-4 top-bar-pad shrink-0 z-10">
+        <div class="flex items-center justify-between py-2">
           <div class="flex items-center gap-2">
-            <span class="text-base">🏡</span>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Famiglia</h2>
-            <span id="sync-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <span class="text-base leading-none">🏡</span>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight leading-none">Famiglia</h2>
+            <span id="sync-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 leading-none">
               Locale
             </span>
           </div>
 
           <div class="flex items-center gap-1.5">
-            <!-- Badge Profilo Autenticato (sola lettura, cambio profilo solo da login/logout) -->
             <div
               id="active-user-badge"
               title="Profilo autenticato. Usa Esci per cambiare utente."
-              class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-sage-50 border border-sage-200/70 text-xs font-semibold text-sage-800 select-none"
+              class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-sage-50 border border-sage-200/70 text-xs font-semibold text-sage-800 select-none leading-none"
             >
               <span id="active-user-avatar" class="w-5 h-5 rounded-full bg-sage-600 text-white text-[10px] font-bold flex items-center justify-center">T</span>
               <span id="active-user-label">Tu</span>
@@ -257,14 +255,14 @@
         </div>
 
         <!-- Selettore dei 12 Mesi -->
-        <div id="month-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="month-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2"></div>
       </header>
 
-      <!-- Area Contenuto Scorrevole (sopra la barra fissa in fondo) -->
-      <main id="scroll-container" class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6">
+      <!-- Area Contenuto Scorrevole -->
+      <main id="scroll-container" class="flex-1 min-h-0 overflow-y-auto px-4 pt-3.5 pb-6">
 
         <!-- ---------------- TAB 1: HOME ---------------- -->
-        <div id="tab-home" class="tab-view space-y-4">
+        <div id="tab-home" class="tab-view space-y-3.5">
 
           <!-- Card Principale con Grafico a Ciambella -->
           <section class="bg-white rounded-3xl p-5 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
@@ -435,7 +433,6 @@
               </button>
             </div>
 
-            <!-- Form nuovo obiettivo -->
             <form id="new-goal-form" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
               <input id="goal-title-input" type="text" required placeholder="Es. 🏖️ Vacanza mare agosto" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
               <div class="grid grid-cols-2 gap-2">
@@ -463,11 +460,11 @@
       </main>
 
       <!-- Barra di Navigazione Inferiore Sempre Visibile con Pulsante Aggiungi Spesa a tutta larghezza -->
-      <div class="bg-white border-t border-slate-100 px-3 pt-2.5 safe-bottom shrink-0 z-20 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.08)]">
+      <div class="bg-white border-t border-slate-100 px-3 pt-2 safe-bottom shrink-0 z-20 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.08)]">
         <button
           id="open-add-expense-btn"
           type="button"
-          class="w-full h-11 mb-2 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-sage-600/25 flex items-center justify-center gap-2 transition cursor-pointer"
+          class="w-full h-11 mb-1.5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-sage-600/25 flex items-center justify-center gap-2 transition cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -515,7 +512,6 @@
           </div>
 
           <form id="add-expense-form" class="p-5 overflow-y-auto space-y-4 safe-bottom">
-            <!-- Importo + Bottoni Rapidi -->
             <div>
               <label for="expense-amount-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                 Importo (€)
@@ -540,13 +536,11 @@
               </div>
             </div>
 
-            <!-- Categoria con Icone -->
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Categoria</span>
               <div id="category-picker" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- Descrizione breve + Profilo -->
             <div class="grid grid-cols-5 gap-2">
               <div class="col-span-3">
                 <label for="expense-note-input" class="block text-xs font-semibold text-slate-500 mb-1">Nota (opzionale)</label>
@@ -561,7 +555,6 @@
               </div>
             </div>
 
-            <!-- Switch Spesa Ricorrente (Default OFF) -->
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
               <div class="flex items-center justify-between">
                 <div>
@@ -574,7 +567,6 @@
                 </label>
               </div>
 
-              <!-- Selettore Mesi Ricorrenti -->
               <div id="recurring-months-accordion" class="accordion-content">
                 <div class="accordion-inner">
                   <div class="pt-3 mt-3 border-t border-slate-200/70 space-y-2.5">
@@ -661,9 +653,6 @@
     persistentMultipleTabManager
   } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-  // =========================================================================
-  // CONFIGURAZIONE FIREBASE (Imposta USE_FIREBASE = true quando sei pronto!)
-  // =========================================================================
   const USE_FIREBASE = false;
 
   const firebaseConfig = {
@@ -675,7 +664,6 @@
     appId: "1:294483610493:web:4fdd8427b977d2c142da14"
   };
 
-  // Mappa delle email autorizzate: quando attivi Firebase, inserisci qui le 2 email reali (tutto minuscolo)
   const ALLOWED_EMAILS = {
     'tu@email.it': 'tu',
     'francesca@email.it': 'francesca',
@@ -693,7 +681,7 @@
     { id: 'svago', label: 'Svago', icon: '✈️', color: '#0d9488', bg: '#ccfbf1' },
   ];
 
-  const STORAGE_KEY = 'famiglia_budget_local_test_v4';
+  const STORAGE_KEY = 'famiglia_budget_local_test_v5';
 
   const defaultState = {
     authenticatedEmail: null,
@@ -792,7 +780,6 @@
   let selectedRecurringMonths = [state.selectedMonth];
   let pendingDeleteExpenseId = null;
 
-  // Istanza Firebase (inizializzata solo se USE_FIREBASE = true)
   let auth = null;
   let db = null;
   let unsubSettings = null;
@@ -822,7 +809,6 @@
     } catch (_) {}
   }
 
-  // ==================== AZIONI DATABASE (LOCALI O CLOUD FIRESTORE) ====================
   async function saveSettingsToStore() {
     persistLocal();
     if (!USE_FIREBASE || !db) return;
@@ -916,7 +902,6 @@
     if (unsubGoals) { unsubGoals(); unsubGoals = null; }
   }
 
-  // ==================== UTILITÀ UI ====================
   function formatEuro(val) {
     const num = Number(val) || 0;
     return '€ ' + num.toLocaleString('it-IT', {
@@ -974,7 +959,7 @@
       demoBox.classList.add('hidden');
       authPillLabel.textContent = 'Firebase Cloud Attivo';
       syncBadge.textContent = '☁️ Cloud';
-      syncBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700';
+      syncBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 leading-none';
     } else {
       passWrap.classList.add('hidden');
       passInput.required = false;
@@ -984,7 +969,6 @@
     }
   }
 
-  // ==================== AUTH (LOCALE O FIREBASE AUTH) ====================
   function syncAuthView() {
     const loginScreen = document.getElementById('login-screen');
     const mainApp = document.getElementById('main-app');
@@ -1077,7 +1061,6 @@
     syncAuthView();
   });
 
-  // ==================== NAVIGAZIONE ISTANTANEA & MESI ====================
   const tabEls = {
     home: document.getElementById('tab-home'),
     detail: document.getElementById('tab-detail'),
@@ -1154,7 +1137,6 @@
     monthContainer.replaceChildren(frag);
   }
 
-  // ==================== RENDER HOME & CIAMBELLA ====================
   function renderHomeTab() {
     const budget = getFamilyBudget();
     const monthExpenses = getExpensesForMonth(state.selectedMonth);
@@ -1198,7 +1180,6 @@
     remEl.classList.toggle('text-coralSoft-600', remaining < 0);
     remEl.classList.toggle('text-slate-900', remaining >= 0);
 
-    // Ultime 4 spese del mese
     const recentContainer = document.getElementById('home-recent-list');
     if (monthExpenses.length === 0) {
       recentContainer.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Nessuna spesa registrata per ' + FULL_MONTHS[state.selectedMonth] + '.</p>';
@@ -1227,7 +1208,6 @@
     recentContainer.replaceChildren(frag);
   }
 
-  // ==================== POP-UP CONFERMA ELIMINAZIONE SPESA ====================
   const deleteModal = document.getElementById('delete-confirm-modal');
   const deleteDescEl = document.getElementById('delete-confirm-desc');
 
@@ -1260,7 +1240,6 @@
     showToast('🗑️ Spesa eliminata');
   });
 
-  // ==================== RENDER DETTAGLIO & SIMULATORE ====================
   function renderDetailTab() {
     const monthExpenses = getExpensesForMonth(state.selectedMonth);
     const recurringItems = monthExpenses.filter((x) => x.recurring);
@@ -1274,14 +1253,12 @@
     document.getElementById('detail-variable-sum').textContent = formatEuro(varSum);
     document.getElementById('detail-variable-count').textContent = variableItems.length + (variableItems.length === 1 ? ' voce nel mese' : ' voci nel mese');
 
-    // Simulatore
     document.getElementById('sim-salary-tu').value = state.settings.salaryTu;
     document.getElementById('sim-salary-francesca').value = state.settings.salaryFrancesca;
     document.getElementById('sim-quota-slider').value = state.settings.quotaPercent;
 
     updateSimulatorReadout(recSum + varSum);
 
-    // Categorie con icone
     const catTotals = {};
     CATEGORIES.forEach((c) => { catTotals[c.id] = 0; });
     monthExpenses.forEach((exp) => {
@@ -1312,7 +1289,6 @@
       });
     catList.replaceChildren(catFrag);
 
-    // Elenco completo movimenti del mese con conferma eliminazione
     const txList = document.getElementById('detail-tx-list');
     document.getElementById('detail-tx-badge').textContent = monthExpenses.length + (monthExpenses.length === 1 ? ' voce' : ' voci');
 
@@ -1416,7 +1392,6 @@
     });
   });
 
-  // ==================== RENDER PIANIFICAZIONE ====================
   function renderPlanTab() {
     const goalsList = document.getElementById('goals-list');
     const goalFrag = document.createDocumentFragment();
@@ -1474,7 +1449,6 @@
       });
     }
 
-    // Vista annuale ricorrenze
     const annualGrid = document.getElementById('annual-recurring-grid');
     const annualFrag = document.createDocumentFragment();
 
@@ -1531,7 +1505,6 @@
     showToast('Obiettivo aggiunto');
   });
 
-  // ==================== BOTTOM SHEET AGGIUNGI SPESA ====================
   const sheetBackdrop = document.getElementById('expense-sheet-backdrop');
   const sheetPanel = document.getElementById('expense-sheet-panel');
   const recurringToggle = document.getElementById('expense-recurring-toggle');
