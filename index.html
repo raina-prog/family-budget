@@ -2,7 +2,10 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>Famiglia Budget — Gestione Spese Famiglia &amp; Pianificazione</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -40,17 +43,33 @@
 <style>
   * {
     -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #f7f9f8;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      background-color: #eef2ef;
+    }
   }
 
   button, a, input, select {
     touch-action: manipulation;
   }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #eef2ef;
-    color: #111827;
-    margin: 0;
+  .safe-top {
+    padding-top: max(14px, env(safe-area-inset-top));
   }
 
   .safe-bottom {
@@ -63,6 +82,11 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  #scroll-container {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
   }
 
   #donut-progress {
@@ -101,18 +125,18 @@
   }
 </style>
 </head>
-<body class="flex items-center justify-center min-h-[100dvh] lg:p-5">
+<body class="lg:flex lg:items-center lg:justify-center lg:p-5">
 
-  <!-- Contenitore App -->
-  <div id="app-shell" class="relative w-full h-[100dvh] lg:w-[420px] lg:h-[860px] lg:max-h-[94dvh] bg-[#f7f9f8] lg:rounded-[40px] lg:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] lg:border-[7px] lg:border-slate-900 flex flex-col overflow-hidden">
+  <!-- Contenitore App (ancorato a inset-0 su mobile per evitare la barra nera in scroll) -->
+  <div id="app-shell" class="fixed inset-0 lg:static lg:w-[420px] lg:h-[860px] lg:max-h-[94dvh] bg-[#f7f9f8] lg:rounded-[40px] lg:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] lg:border-[7px] lg:border-slate-900 flex flex-col overflow-hidden">
 
-    <!-- ==================== SCHERMATA LOGIN EMAIL (TEST LOCALE) ==================== -->
-    <section id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-sage-50 via-white to-white overflow-y-auto">
+    <!-- ==================== SCHERMATA LOGIN EMAIL ==================== -->
+    <section id="login-screen" class="flex-1 flex flex-col justify-between p-6 safe-top safe-bottom bg-gradient-to-b from-sage-50 via-white to-white overflow-y-auto">
       <div>
         <div class="flex items-center justify-between mb-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold">
+          <div id="auth-mode-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold">
             <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-            <span>Modalità Locale (Test)</span>
+            <span id="auth-mode-label">Modalità Locale (Test)</span>
           </div>
           <span class="text-xs font-medium text-slate-400">Famiglia Budget</span>
         </div>
@@ -136,7 +160,22 @@
               id="login-email-input"
               type="email"
               required
+              autocomplete="email"
               placeholder="tu@email.it oppure francesca@email.it"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- Campo Password (visibile automaticamente quando USE_FIREBASE = true) -->
+          <div id="login-password-wrapper" class="hidden">
+            <label for="login-password-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Password Firebase
+            </label>
+            <input
+              id="login-password-input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Inserisci la password"
               class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition"
             />
           </div>
@@ -144,6 +183,7 @@
           <div id="login-error" class="hidden text-xs font-medium text-coralSoft-600 bg-coralSoft-50 border border-coralSoft-100 rounded-xl px-3.5 py-2.5"></div>
 
           <button
+            id="login-submit-btn"
             type="submit"
             class="w-full py-3.5 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-sage-600/25 transition flex items-center justify-center gap-2 cursor-pointer"
           >
@@ -154,8 +194,8 @@
           </button>
         </form>
 
-        <!-- Riquadro di test rapido senza credenziali reali -->
-        <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <!-- Riquadro di test rapido senza credenziali reali (nascosto quando USE_FIREBASE = true) -->
+        <div id="demo-credentials-box" class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Test senza credenziali reali</span>
             <span class="text-[11px] text-sage-700 font-medium bg-sage-100 px-2 py-0.5 rounded-full">Locale</span>
@@ -174,8 +214,8 @@
         </div>
       </div>
 
-      <p class="text-[11px] text-slate-400 text-center mt-6">
-        Pronta per essere collegata a Firebase Auth &amp; Cloud Firestore.
+      <p id="login-footer-note" class="text-[11px] text-slate-400 text-center mt-6">
+        Collegamento Firebase Auth &amp; Cloud Firestore predisposto.
       </p>
     </section>
 
@@ -183,12 +223,12 @@
     <div id="main-app" class="hidden flex-1 flex flex-col min-h-0 relative">
 
       <!-- Header Superiore -->
-      <header class="bg-white border-b border-slate-100 px-4 pt-3.5 pb-2.5 shrink-0 z-10">
+      <header class="bg-white border-b border-slate-100 px-4 safe-top pb-2.5 shrink-0 z-10">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-base">🏡</span>
             <h2 class="text-base font-bold text-slate-900 tracking-tight">Famiglia</h2>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <span id="sync-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
               Locale
             </span>
           </div>
@@ -221,7 +261,7 @@
       </header>
 
       <!-- Area Contenuto Scorrevole (sopra la barra fissa in fondo) -->
-      <main id="scroll-container" class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-8">
+      <main id="scroll-container" class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6">
 
         <!-- ---------------- TAB 1: HOME ---------------- -->
         <div id="tab-home" class="tab-view space-y-4">
@@ -285,18 +325,6 @@
               </svg>
             </button>
           </section>
-
-          <!-- Pulsante Aggiungi Spesa subito visibile sopra "Ultime spese" -->
-          <button
-            id="home-add-expense-btn"
-            type="button"
-            class="w-full py-3.5 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-sage-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Aggiungi spesa</span>
-          </button>
 
           <!-- Ultime Spese del Mese -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
@@ -436,7 +464,6 @@
 
       <!-- Barra di Navigazione Inferiore Sempre Visibile con Pulsante Aggiungi Spesa a tutta larghezza -->
       <div class="bg-white border-t border-slate-100 px-3 pt-2.5 safe-bottom shrink-0 z-20 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.08)]">
-        <!-- Pulsante Aggiungi Spesa adattato a tutta la larghezza della barra in fondo -->
         <button
           id="open-add-expense-btn"
           type="button"
@@ -448,7 +475,6 @@
           <span>Aggiungi spesa</span>
         </button>
 
-        <!-- Barra delle Tab Home / Dettaglio / Pianifica sempre visibile -->
         <nav aria-label="Navigazione principale" class="grid grid-cols-3 gap-1">
           <button data-nav="home" type="button" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-sage-700 font-semibold text-[11px] cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -615,8 +641,46 @@
     </div>
   </div>
 
-<script>
-(function () {
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    deleteDoc,
+    collection,
+    onSnapshot,
+    initializeFirestore,
+    persistentLocalCache,
+    persistentMultipleTabManager
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  // =========================================================================
+  // CONFIGURAZIONE FIREBASE (Imposta USE_FIREBASE = true quando sei pronto!)
+  // =========================================================================
+  const USE_FIREBASE = false;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBhJmMgCSjk2IdGvptp6ChNddTtEF99Zb4",
+    authDomain: "famiglia-budget-rinaldi.firebaseapp.com",
+    projectId: "famiglia-budget-rinaldi",
+    storageBucket: "famiglia-budget-rinaldi.firebasestorage.app",
+    messagingSenderId: "294483610493",
+    appId: "1:294483610493:web:4fdd8427b977d2c142da14"
+  };
+
+  // Mappa delle email autorizzate: quando attivi Firebase, inserisci qui le 2 email reali (tutto minuscolo)
+  const ALLOWED_EMAILS = {
+    'tu@email.it': 'tu',
+    'francesca@email.it': 'francesca',
+  };
+
   const MONTHS = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
   const FULL_MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
@@ -629,17 +693,12 @@
     { id: 'svago', label: 'Svago', icon: '✈️', color: '#0d9488', bg: '#ccfbf1' },
   ];
 
-  const ALLOWED_EMAILS = {
-    'tu@email.it': 'tu',
-    'francesca@email.it': 'francesca',
-  };
-
-  const STORAGE_KEY = 'famiglia_budget_local_test_v3';
+  const STORAGE_KEY = 'famiglia_budget_local_test_v4';
 
   const defaultState = {
     authenticatedEmail: null,
     activeProfile: 'tu',
-    selectedMonth: 11,
+    selectedMonth: new Date().getMonth(),
     activeTab: 'home',
     settings: {
       salaryTu: 2000,
@@ -708,7 +767,7 @@
     ],
   };
 
-  function loadState() {
+  function loadLocalState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
@@ -725,10 +784,28 @@
     }
   }
 
-  let state = loadState();
+  let state = USE_FIREBASE
+    ? { ...structuredClone(defaultState), expenses: [], goals: [] }
+    : loadLocalState();
+
   let selectedCategoryId = CATEGORIES[0].id;
   let selectedRecurringMonths = [state.selectedMonth];
   let pendingDeleteExpenseId = null;
+
+  // Istanza Firebase (inizializzata solo se USE_FIREBASE = true)
+  let auth = null;
+  let db = null;
+  let unsubSettings = null;
+  let unsubExpenses = null;
+  let unsubGoals = null;
+
+  if (USE_FIREBASE) {
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  }
 
   const dirtyTabs = { home: true, detail: true, plan: true };
 
@@ -738,12 +815,108 @@
     dirtyTabs.plan = true;
   }
 
-  function saveState() {
+  function persistLocal() {
+    if (USE_FIREBASE) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {}
   }
 
+  // ==================== AZIONI DATABASE (LOCALI O CLOUD FIRESTORE) ====================
+  async function saveSettingsToStore() {
+    persistLocal();
+    if (!USE_FIREBASE || !db) return;
+    try {
+      await setDoc(doc(db, 'famiglia', 'impostazioni'), state.settings, { merge: true });
+    } catch (err) {
+      console.error('Errore salvataggio impostazioni:', err);
+      showToast('⚠️ Errore sincronizzazione impostazioni');
+    }
+  }
+
+  async function addExpenseToStore(expense) {
+    if (!USE_FIREBASE) {
+      state.expenses.push(expense);
+      persistLocal();
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'famiglia', 'dati', 'spese', expense.id), expense);
+    } catch (err) {
+      console.error('Errore salvataggio spesa:', err);
+      showToast('⚠️ Errore salvataggio su Cloud');
+    }
+  }
+
+  async function deleteExpenseFromStore(expenseId) {
+    if (!USE_FIREBASE) {
+      state.expenses = state.expenses.filter((x) => x.id !== expenseId);
+      persistLocal();
+      return;
+    }
+    try {
+      await deleteDoc(doc(db, 'famiglia', 'dati', 'spese', expenseId));
+    } catch (err) {
+      console.error('Errore eliminazione spesa:', err);
+      showToast('⚠️ Errore eliminazione su Cloud');
+    }
+  }
+
+  async function saveGoalToStore(goal) {
+    if (!USE_FIREBASE) {
+      const idx = state.goals.findIndex((g) => g.id === goal.id);
+      if (idx >= 0) state.goals[idx] = goal;
+      else state.goals.push(goal);
+      persistLocal();
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'famiglia', 'dati', 'obiettivi', goal.id), goal, { merge: true });
+    } catch (err) {
+      console.error('Errore salvataggio obiettivo:', err);
+      showToast('⚠️ Errore salvataggio obiettivo');
+    }
+  }
+
+  function startFirestoreListeners() {
+    if (!USE_FIREBASE || !db) return;
+    stopFirestoreListeners();
+
+    unsubSettings = onSnapshot(doc(db, 'famiglia', 'impostazioni'), (snap) => {
+      if (snap.exists()) {
+        state.settings = { ...defaultState.settings, ...snap.data() };
+      } else {
+        setDoc(doc(db, 'famiglia', 'impostazioni'), state.settings, { merge: true });
+      }
+      markAllDirty();
+      setActiveTab(state.activeTab, true);
+    });
+
+    unsubExpenses = onSnapshot(collection(db, 'famiglia', 'dati', 'spese'), (snapshot) => {
+      const items = [];
+      snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
+      items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      state.expenses = items;
+      markAllDirty();
+      setActiveTab(state.activeTab, true);
+    });
+
+    unsubGoals = onSnapshot(collection(db, 'famiglia', 'dati', 'obiettivi'), (snapshot) => {
+      const items = [];
+      snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
+      state.goals = items;
+      dirtyTabs.plan = true;
+      if (state.activeTab === 'plan') renderPlanTab();
+    });
+  }
+
+  function stopFirestoreListeners() {
+    if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+    if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
+    if (unsubGoals) { unsubGoals(); unsubGoals = null; }
+  }
+
+  // ==================== UTILITÀ UI ====================
   function formatEuro(val) {
     const num = Number(val) || 0;
     return '€ ' + num.toLocaleString('it-IT', {
@@ -788,7 +961,30 @@
     return profileKey === 'francesca' ? 'Francesca' : 'Tu';
   }
 
-  // ==================== AUTH LOCALE (SOLO DA SCHERMATA LOGIN) ====================
+  function configureModeUI() {
+    const passWrap = document.getElementById('login-password-wrapper');
+    const passInput = document.getElementById('login-password-input');
+    const demoBox = document.getElementById('demo-credentials-box');
+    const authPillLabel = document.getElementById('auth-mode-label');
+    const syncBadge = document.getElementById('sync-status-badge');
+
+    if (USE_FIREBASE) {
+      passWrap.classList.remove('hidden');
+      passInput.required = true;
+      demoBox.classList.add('hidden');
+      authPillLabel.textContent = 'Firebase Cloud Attivo';
+      syncBadge.textContent = '☁️ Cloud';
+      syncBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700';
+    } else {
+      passWrap.classList.add('hidden');
+      passInput.required = false;
+      demoBox.classList.remove('hidden');
+      authPillLabel.textContent = 'Modalità Locale (Test)';
+      syncBadge.textContent = 'Locale';
+    }
+  }
+
+  // ==================== AUTH (LOCALE O FIREBASE AUTH) ====================
   function syncAuthView() {
     const loginScreen = document.getElementById('login-screen');
     const mainApp = document.getElementById('main-app');
@@ -804,22 +1000,61 @@
     }
   }
 
-  document.getElementById('email-login-form').addEventListener('submit', (e) => {
+  if (USE_FIREBASE && auth) {
+    onAuthStateChanged(auth, (user) => {
+      const errEl = document.getElementById('login-error');
+      if (user && user.email) {
+        const normalized = user.email.trim().toLowerCase();
+        if (ALLOWED_EMAILS[normalized]) {
+          errEl.classList.add('hidden');
+          state.authenticatedEmail = normalized;
+          state.activeProfile = ALLOWED_EMAILS[normalized];
+          startFirestoreListeners();
+          syncAuthView();
+        } else {
+          signOut(auth);
+          errEl.textContent = 'Questa email non è autorizzata ad accedere al conto Famiglia.';
+          errEl.classList.remove('hidden');
+        }
+      } else {
+        stopFirestoreListeners();
+        state.authenticatedEmail = null;
+        syncAuthView();
+      }
+    });
+  }
+
+  document.getElementById('email-login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const input = document.getElementById('login-email-input');
+    const emailInput = document.getElementById('login-email-input');
+    const passInput = document.getElementById('login-password-input');
     const errEl = document.getElementById('login-error');
-    const normalized = input.value.trim().toLowerCase();
+    const normalized = emailInput.value.trim().toLowerCase();
 
     if (!ALLOWED_EMAILS[normalized]) {
-      errEl.textContent = 'Email non abilitata per il test. Usa tu@email.it oppure francesca@email.it.';
+      errEl.textContent = USE_FIREBASE
+        ? 'Email non autorizzata. Inserisci una delle due email abilitate.'
+        : 'Email non abilitata per il test. Usa tu@email.it oppure francesca@email.it.';
       errEl.classList.remove('hidden');
       return;
     }
 
     errEl.classList.add('hidden');
+
+    if (USE_FIREBASE && auth) {
+      try {
+        await signInWithEmailAndPassword(auth, normalized, passInput.value);
+        showToast('☁️ Connesso come ' + getProfileLabel(ALLOWED_EMAILS[normalized]));
+      } catch (err) {
+        errEl.textContent = 'Credenziali non valide o utente non creato su Firebase Authentication.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+
     state.authenticatedEmail = normalized;
     state.activeProfile = ALLOWED_EMAILS[normalized];
-    saveState();
+    persistLocal();
     syncAuthView();
     showToast('Accesso effettuato come ' + getProfileLabel(state.activeProfile));
   });
@@ -832,9 +1067,13 @@
     });
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => {
+  document.getElementById('logout-btn').addEventListener('click', async () => {
+    if (USE_FIREBASE && auth) {
+      await signOut(auth);
+      return;
+    }
     state.authenticatedEmail = null;
-    saveState();
+    persistLocal();
     syncAuthView();
   });
 
@@ -874,7 +1113,7 @@
 
     if (changed) {
       scrollContainer.scrollTop = 0;
-      saveState();
+      persistLocal();
     }
   }
 
@@ -906,7 +1145,7 @@
         if (state.selectedMonth === idx) return;
         state.selectedMonth = idx;
         markAllDirty();
-        saveState();
+        persistLocal();
         renderHeader();
         setActiveTab(state.activeTab, true);
       });
@@ -1011,12 +1250,12 @@
     if (e.target === deleteModal) closeDeleteConfirmModal();
   });
 
-  document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+  document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
     if (!pendingDeleteExpenseId) return;
-    state.expenses = state.expenses.filter((x) => x.id !== pendingDeleteExpenseId);
+    const targetId = pendingDeleteExpenseId;
     closeDeleteConfirmModal();
+    await deleteExpenseFromStore(targetId);
     markAllDirty();
-    saveState();
     setActiveTab(state.activeTab, true);
     showToast('🗑️ Spesa eliminata');
   });
@@ -1135,10 +1374,18 @@
     marginEl.className = margin >= 0 ? 'font-bold text-sage-700' : 'font-bold text-coralSoft-600';
   }
 
+  let settingsSaveTimer = null;
+  function scheduleSettingsSave() {
+    clearTimeout(settingsSaveTimer);
+    settingsSaveTimer = setTimeout(() => {
+      saveSettingsToStore();
+    }, 350);
+  }
+
   document.getElementById('sim-salary-tu').addEventListener('input', (e) => {
     state.settings.salaryTu = Math.max(0, Number(e.target.value) || 0);
     dirtyTabs.home = true;
-    saveState();
+    scheduleSettingsSave();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
@@ -1146,7 +1393,7 @@
   document.getElementById('sim-salary-francesca').addEventListener('input', (e) => {
     state.settings.salaryFrancesca = Math.max(0, Number(e.target.value) || 0);
     dirtyTabs.home = true;
-    saveState();
+    scheduleSettingsSave();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
@@ -1154,7 +1401,7 @@
   document.getElementById('sim-quota-slider').addEventListener('input', (e) => {
     state.settings.quotaPercent = Math.max(0, Math.min(100, Number(e.target.value) || 0));
     dirtyTabs.home = true;
-    saveState();
+    scheduleSettingsSave();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
@@ -1164,7 +1411,7 @@
       const delta = Number(btn.getAttribute('data-quota-delta')) || 0;
       state.settings.quotaPercent = Math.max(5, Math.min(60, (Number(state.settings.quotaPercent) || 0) + delta));
       dirtyTabs.home = true;
-      saveState();
+      saveSettingsToStore();
       renderDetailTab();
     });
   });
@@ -1174,54 +1421,58 @@
     const goalsList = document.getElementById('goals-list');
     const goalFrag = document.createDocumentFragment();
 
-    state.goals.forEach((goal) => {
-      const target = Math.max(1, Number(goal.target) || 1);
-      const saved = Number(goal.saved) || 0;
-      const pct = Math.min(100, Math.round((saved / target) * 100));
-      const remaining = Math.max(0, target - saved);
-      const monthsLeft = Math.max(1, Number(goal.monthsLeft) || 1);
-      const monthlyNeed = Math.ceil(remaining / monthsLeft);
+    if (state.goals.length === 0) {
+      goalsList.innerHTML = '<p class="py-4 text-center text-xs text-slate-400">Nessun obiettivo attivo. Premi "+ Obiettivo" per crearne uno.</p>';
+    } else {
+      state.goals.forEach((goal) => {
+        const target = Math.max(1, Number(goal.target) || 1);
+        const saved = Number(goal.saved) || 0;
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const remaining = Math.max(0, target - saved);
+        const monthsLeft = Math.max(1, Number(goal.monthsLeft) || 1);
+        const monthlyNeed = Math.ceil(remaining / monthsLeft);
 
-      const card = document.createElement('div');
-      card.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5';
-      card.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-start gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-lg shrink-0">${goal.icon || '🎯'}</span>
-            <div>
-              <h4 class="text-xs font-bold text-slate-900">${escapeHtml(goal.title)}</h4>
-              <p class="text-[11px] text-slate-500 mt-0.5">
-                ${formatEuro(saved)} su ${formatEuro(target)} · <span class="font-semibold text-sage-700">${formatEuro(monthlyNeed)}/mese</span> per ${monthsLeft} ${monthsLeft === 1 ? 'mese' : 'mesi'}
-              </p>
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-lg shrink-0">${goal.icon || '🎯'}</span>
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">${escapeHtml(goal.title)}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  ${formatEuro(saved)} su ${formatEuro(target)} · <span class="font-semibold text-sage-700">${formatEuro(monthlyNeed)}/mese</span> per ${monthsLeft} ${monthsLeft === 1 ? 'mese' : 'mesi'}
+                </p>
+              </div>
             </div>
+            <span class="text-xs font-extrabold text-slate-700">${pct}%</span>
           </div>
-          <span class="text-xs font-extrabold text-slate-700">${pct}%</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
-          <div class="h-full rounded-full bg-sage-600" style="width:${pct}%"></div>
-        </div>
-        <div class="flex items-center justify-end gap-1.5 pt-0.5">
-          <button type="button" data-goal-id="${goal.id}" data-add="50" class="goal-add-btn px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-bold text-slate-700 cursor-pointer">+50€</button>
-          <button type="button" data-goal-id="${goal.id}" data-add="100" class="goal-add-btn px-2.5 py-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-[11px] font-bold text-white cursor-pointer">+100€</button>
-        </div>
-      `;
-      goalFrag.appendChild(card);
-    });
-    goalsList.replaceChildren(goalFrag);
-
-    goalsList.querySelectorAll('.goal-add-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const gId = btn.getAttribute('data-goal-id');
-        const addVal = Number(btn.getAttribute('data-add')) || 0;
-        const targetGoal = state.goals.find((g) => g.id === gId);
-        if (targetGoal) {
-          targetGoal.saved = (Number(targetGoal.saved) || 0) + addVal;
-          saveState();
-          renderPlanTab();
-          showToast('Versati ' + formatEuro(addVal) + ' su "' + targetGoal.title + '"');
-        }
+          <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+            <div class="h-full rounded-full bg-sage-600" style="width:${pct}%"></div>
+          </div>
+          <div class="flex items-center justify-end gap-1.5 pt-0.5">
+            <button type="button" data-goal-id="${goal.id}" data-add="50" class="goal-add-btn px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-bold text-slate-700 cursor-pointer">+50€</button>
+            <button type="button" data-goal-id="${goal.id}" data-add="100" class="goal-add-btn px-2.5 py-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-[11px] font-bold text-white cursor-pointer">+100€</button>
+          </div>
+        `;
+        goalFrag.appendChild(card);
       });
-    });
+      goalsList.replaceChildren(goalFrag);
+
+      goalsList.querySelectorAll('.goal-add-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const gId = btn.getAttribute('data-goal-id');
+          const addVal = Number(btn.getAttribute('data-add')) || 0;
+          const targetGoal = state.goals.find((g) => g.id === gId);
+          if (targetGoal) {
+            const updated = { ...targetGoal, saved: (Number(targetGoal.saved) || 0) + addVal };
+            await saveGoalToStore(updated);
+            if (!USE_FIREBASE) renderPlanTab();
+            showToast('Versati ' + formatEuro(addVal) + ' su "' + targetGoal.title + '"');
+          }
+        });
+      });
+    }
 
     // Vista annuale ricorrenze
     const annualGrid = document.getElementById('annual-recurring-grid');
@@ -1245,7 +1496,7 @@
       box.addEventListener('click', () => {
         state.selectedMonth = idx;
         markAllDirty();
-        saveState();
+        persistLocal();
         renderHeader();
         setActiveTab('home', true);
       });
@@ -1258,25 +1509,25 @@
     document.getElementById('new-goal-form').classList.toggle('hidden');
   });
 
-  document.getElementById('new-goal-form').addEventListener('submit', (e) => {
+  document.getElementById('new-goal-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = document.getElementById('goal-title-input').value.trim();
     const target = Number(document.getElementById('goal-target-input').value) || 0;
     const monthsLeft = Math.max(1, Number(document.getElementById('goal-months-input').value) || 1);
     if (!title || target <= 0) return;
 
-    state.goals.push({
+    const newGoal = {
       id: 'goal-' + Date.now(),
       icon: '🎯',
       title,
       target,
       saved: 0,
       monthsLeft,
-    });
-    saveState();
+    };
+    await saveGoalToStore(newGoal);
     e.target.reset();
     e.target.classList.add('hidden');
-    renderPlanTab();
+    if (!USE_FIREBASE) renderPlanTab();
     showToast('Obiettivo aggiunto');
   });
 
@@ -1359,7 +1610,6 @@
   }
 
   document.getElementById('open-add-expense-btn').addEventListener('click', openExpenseSheet);
-  document.getElementById('home-add-expense-btn').addEventListener('click', openExpenseSheet);
   document.getElementById('close-expense-sheet-btn').addEventListener('click', closeExpenseSheet);
 
   sheetBackdrop.addEventListener('click', (e) => {
@@ -1397,7 +1647,7 @@
     });
   });
 
-  document.getElementById('add-expense-form').addEventListener('submit', (e) => {
+  document.getElementById('add-expense-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const amount = Number(document.getElementById('expense-amount-input').value);
     if (!amount || amount <= 0) return;
@@ -1409,7 +1659,7 @@
       ? (selectedRecurringMonths.length > 0 ? [...selectedRecurringMonths] : [state.selectedMonth])
       : [state.selectedMonth];
 
-    state.expenses.push({
+    const newExpense = {
       id: 'exp-' + Date.now(),
       amount,
       category: selectedCategoryId,
@@ -1418,12 +1668,15 @@
       month: state.selectedMonth,
       recurring: isRecurring,
       months: monthsList,
-    });
+      createdAt: Date.now(),
+    };
 
-    markAllDirty();
-    saveState();
     closeExpenseSheet();
-    setActiveTab(state.activeTab, true);
+    await addExpenseToStore(newExpense);
+    if (!USE_FIREBASE) {
+      markAllDirty();
+      setActiveTab(state.activeTab, true);
+    }
     showToast(isRecurring ? '🔁 Spesa ricorrente salvata' : '✅ Spesa aggiunta');
   });
 
@@ -1437,8 +1690,10 @@
     }[ch]));
   }
 
-  syncAuthView();
-})();
+  configureModeUI();
+  if (!USE_FIREBASE) {
+    syncAuthView();
+  }
 </script>
 </body>
 </html>
