@@ -10,7 +10,7 @@
     theme: {
       extend: {
         fontFamily: {
-          sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Inter', 'sans-serif'],
         },
         colors: {
           sage: {
@@ -38,14 +38,16 @@
   };
 </script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
   * {
     -webkit-tap-highlight-color: transparent;
   }
 
+  button, a, input, select {
+    touch-action: manipulation;
+  }
+
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #eef2ef;
     color: #111827;
     margin: 0;
@@ -64,14 +66,20 @@
   }
 
   #donut-progress {
-    transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    will-change: stroke-dashoffset;
+  }
+
+  .tab-view {
+    contain: content;
   }
 
   .sheet-backdrop {
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
   }
   .sheet-panel {
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
   .sheet-panel.closed {
     transform: translateY(100%);
@@ -83,22 +91,13 @@
   .accordion-content {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.26s ease;
+    transition: grid-template-rows 0.22s ease;
   }
   .accordion-content.expanded {
     grid-template-rows: 1fr;
   }
   .accordion-inner {
     overflow: hidden;
-  }
-
-  .pulse-update {
-    animation: pulsePop 0.36s ease;
-  }
-  @keyframes pulsePop {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.03); }
-    100% { transform: scale(1); }
   }
 </style>
 </head>
@@ -119,10 +118,8 @@
         </div>
 
         <div class="mb-7">
-          <div class="w-14 h-14 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 mb-4">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-            </svg>
+          <div class="w-14 h-14 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md shadow-sage-600/20 mb-4 text-2xl">
+            🏡
           </div>
           <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Spese di Famiglia</h1>
           <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
@@ -168,10 +165,10 @@
           </p>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-demo-email="tu@email.it" class="demo-email-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-sage-500 text-xs font-semibold text-slate-700 transition cursor-pointer">
-              tu@email.it
+              👤 tu@email.it
             </button>
             <button type="button" data-demo-email="francesca@email.it" class="demo-email-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-sage-500 text-xs font-semibold text-slate-700 transition cursor-pointer">
-              francesca@email.it
+              👩 francesca@email.it
             </button>
           </div>
         </div>
@@ -189,10 +186,10 @@
       <header class="bg-white border-b border-slate-100 px-4 pt-3.5 pb-2.5 shrink-0 z-10">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span>
+            <span class="text-base">🏡</span>
             <h2 class="text-base font-bold text-slate-900 tracking-tight">Famiglia</h2>
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              Locale (Test)
+              Locale
             </span>
           </div>
 
@@ -224,10 +221,10 @@
       </header>
 
       <!-- Area Contenuto Scorrevole -->
-      <main id="scroll-container" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+      <main id="scroll-container" class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
 
         <!-- ---------------- TAB 1: HOME ---------------- -->
-        <div id="tab-home" class="space-y-4">
+        <div id="tab-home" class="tab-view space-y-4">
 
           <!-- Card Principale con Grafico a Ciambella -->
           <section class="bg-white rounded-3xl p-5 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
@@ -267,11 +264,11 @@
             <!-- Dati essenziali -->
             <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3.5 border-t border-slate-100">
               <div class="bg-slate-50 rounded-2xl p-3">
-                <span class="block text-[11px] font-medium text-slate-500">Speso nel mese</span>
+                <span class="block text-[11px] font-medium text-slate-500">💸 Speso nel mese</span>
                 <span id="home-spent-total" class="text-base font-bold text-slate-900 mt-0.5 block">€ 0</span>
               </div>
               <div class="bg-slate-50 rounded-2xl p-3">
-                <span class="block text-[11px] font-medium text-slate-500">Quota Famiglia</span>
+                <span class="block text-[11px] font-medium text-slate-500">🏦 Quota Famiglia</span>
                 <span id="home-budget-total" class="text-base font-bold text-slate-900 mt-0.5 block">€ 0</span>
               </div>
             </div>
@@ -282,7 +279,7 @@
               type="button"
               class="w-full mt-3.5 py-3 px-4 rounded-2xl bg-sage-50 hover:bg-sage-100 text-sage-800 font-semibold text-xs flex items-center justify-between transition cursor-pointer"
             >
-              <span>Dettaglio categorie, ricorrenti &amp; quota %</span>
+              <span>📊 Dettaglio categorie, ricorrenti &amp; quota %</span>
               <svg class="w-4 h-4 text-sage-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
@@ -292,7 +289,7 @@
           <!-- Ultime Spese del Mese -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
             <div class="flex items-center justify-between mb-3 px-1">
-              <h3 class="text-sm font-bold text-slate-900">Ultime spese</h3>
+              <h3 class="text-sm font-bold text-slate-900">🧾 Ultime spese</h3>
               <button id="home-see-all-btn" type="button" class="text-xs font-semibold text-sage-700 hover:underline cursor-pointer">
                 Vedi tutte
               </button>
@@ -302,19 +299,19 @@
         </div>
 
         <!-- ---------------- TAB 2: DETTAGLIO & QUOTA % ---------------- -->
-        <div id="tab-detail" class="hidden space-y-4">
+        <div id="tab-detail" class="tab-view hidden space-y-4">
 
           <!-- Fisse Ricorrenti vs Variabili -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Fisse ricorrenti vs. Variabili</h3>
+            <h3 class="text-sm font-bold text-slate-900 mb-3">⚖️ Fisse ricorrenti vs. Variabili</h3>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="p-3.5 rounded-2xl bg-amberSoft-50 border border-amberSoft-100">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-amberSoft-600 block">Ricorrenti attive</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-amberSoft-600 block">🔁 Ricorrenti</span>
                 <span id="detail-recurring-sum" class="text-lg font-extrabold text-slate-900 mt-1 block">€ 0</span>
                 <span id="detail-recurring-count" class="text-[11px] text-slate-600 mt-0.5 block">0 voci nel mese</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-sage-700 block">Spese variabili</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-sage-700 block">🛒 Variabili</span>
                 <span id="detail-variable-sum" class="text-lg font-extrabold text-slate-900 mt-1 block">€ 0</span>
                 <span id="detail-variable-count" class="text-[11px] text-slate-600 mt-0.5 block">0 voci nel mese</span>
               </div>
@@ -325,7 +322,7 @@
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100 space-y-3.5">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Simulatore quota stipendio</h3>
+                <h3 class="text-sm font-bold text-slate-900">🎚️ Simulatore quota stipendio</h3>
                 <p class="text-xs text-slate-500">Verifica se la percentuale versata regge il mese</p>
               </div>
               <span id="sim-quota-badge" class="px-2.5 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-bold">25%</span>
@@ -333,11 +330,11 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="sim-salary-tu" class="block text-[11px] font-semibold text-slate-500 mb-1">Stipendio Tu (€)</label>
+                <label for="sim-salary-tu" class="block text-[11px] font-semibold text-slate-500 mb-1">👤 Stipendio Tu (€)</label>
                 <input id="sim-salary-tu" type="number" min="0" step="50" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900" />
               </div>
               <div>
-                <label for="sim-salary-francesca" class="block text-[11px] font-semibold text-slate-500 mb-1">Stipendio Francesca (€)</label>
+                <label for="sim-salary-francesca" class="block text-[11px] font-semibold text-slate-500 mb-1">👩 Francesca (€)</label>
                 <input id="sim-salary-francesca" type="number" min="0" step="50" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900" />
               </div>
             </div>
@@ -369,14 +366,14 @@
 
           <!-- Ripartizione per Categoria -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Spese per categoria</h3>
+            <h3 class="text-sm font-bold text-slate-900 mb-3">📂 Spese per categoria</h3>
             <div id="detail-categories-list" class="space-y-3"></div>
           </section>
 
           <!-- Elenco Completo Movimenti del Mese -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold text-slate-900">Tutti i movimenti del mese</h3>
+              <h3 class="text-sm font-bold text-slate-900">📋 Tutti i movimenti del mese</h3>
               <span id="detail-tx-badge" class="text-xs font-semibold text-slate-400">0 voci</span>
             </div>
             <div id="detail-tx-list" class="divide-y divide-slate-100"></div>
@@ -384,13 +381,13 @@
         </div>
 
         <!-- ---------------- TAB 3: PIANIFICAZIONE ---------------- -->
-        <div id="tab-plan" class="hidden space-y-4">
+        <div id="tab-plan" class="tab-view hidden space-y-4">
 
           <!-- Salvadanai / Obiettivi Condivisi -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Obiettivi &amp; Vacanze</h3>
+                <h3 class="text-sm font-bold text-slate-900">🎯 Obiettivi &amp; Vacanze</h3>
                 <p class="text-xs text-slate-500">Salvadanai condivisi per spese future</p>
               </div>
               <button id="toggle-new-goal-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition cursor-pointer">
@@ -400,7 +397,7 @@
 
             <!-- Form nuovo obiettivo -->
             <form id="new-goal-form" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <input id="goal-title-input" type="text" required placeholder="Es. Vacanza mare agosto" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
+              <input id="goal-title-input" type="text" required placeholder="Es. 🏖️ Vacanza mare agosto" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
               <div class="grid grid-cols-2 gap-2">
                 <input id="goal-target-input" type="number" min="10" step="10" required placeholder="Obiettivo (€)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
                 <input id="goal-months-input" type="number" min="1" max="36" required placeholder="Mesi (es. 6)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
@@ -416,7 +413,7 @@
           <!-- Panoramica Annuale Spese Ricorrenti -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
             <div class="mb-3">
-              <h3 class="text-sm font-bold text-slate-900">Ricorrenze nell'anno</h3>
+              <h3 class="text-sm font-bold text-slate-900">📅 Ricorrenze nell'anno</h3>
               <p class="text-xs text-slate-500">Totale spese fisse programmate mese per mese</p>
             </div>
             <div id="annual-recurring-grid" class="grid grid-cols-3 gap-2"></div>
@@ -466,12 +463,12 @@
       </nav>
 
       <!-- ==================== BOTTOM SHEET: AGGIUNGI SPESA ==================== -->
-      <div id="expense-sheet-backdrop" class="sheet-backdrop hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-30 flex items-end justify-center">
+      <div id="expense-sheet-backdrop" class="sheet-backdrop hidden fixed inset-0 bg-slate-900/45 z-30 flex items-end justify-center">
         <div id="expense-sheet-panel" class="sheet-panel closed w-full max-w-[420px] bg-white rounded-t-[28px] max-h-[90dvh] flex flex-col shadow-2xl">
           <div class="px-5 pt-3 pb-2 border-b border-slate-100 shrink-0">
             <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-3"></div>
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900">Nuova spesa Famiglia</h3>
+              <h3 class="text-base font-bold text-slate-900">➕ Nuova spesa Famiglia</h3>
               <button id="close-expense-sheet-btn" type="button" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -506,7 +503,7 @@
               </div>
             </div>
 
-            <!-- Categoria -->
+            <!-- Categoria con Icone -->
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Categoria</span>
               <div id="category-picker" class="grid grid-cols-3 gap-2"></div>
@@ -521,8 +518,8 @@
               <div class="col-span-2">
                 <label for="expense-profile-select" class="block text-xs font-semibold text-slate-500 mb-1">Registrata da</label>
                 <select id="expense-profile-select" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sage-500">
-                  <option value="tu">Tu</option>
-                  <option value="francesca">Francesca</option>
+                  <option value="tu">👤 Tu</option>
+                  <option value="francesca">👩 Francesca</option>
                 </select>
               </div>
             </div>
@@ -531,7 +528,7 @@
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-800 block">Spesa ricorrente</span>
+                  <span class="text-xs font-bold text-slate-800 block">🔁 Spesa ricorrente</span>
                   <span class="text-[11px] text-slate-500">Ripeti nei mesi selezionati dell'anno</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
@@ -546,8 +543,8 @@
                   <div class="pt-3 mt-3 border-t border-slate-200/70 space-y-2.5">
                     <div class="flex flex-wrap gap-1.5">
                       <button type="button" data-preset="all" class="month-preset-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-semibold text-slate-700 cursor-pointer">Tutti i mesi</button>
-                      <button type="button" data-preset="winter" class="month-preset-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-semibold text-slate-700 cursor-pointer">Invernali (Ott–Mar)</button>
-                      <button type="button" data-preset="school" class="month-preset-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-semibold text-slate-700 cursor-pointer">Asilo / Anno (Set–Giu)</button>
+                      <button type="button" data-preset="winter" class="month-preset-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-semibold text-slate-700 cursor-pointer">❄️ Invernali (Ott–Mar)</button>
+                      <button type="button" data-preset="school" class="month-preset-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-semibold text-slate-700 cursor-pointer">🎒 Asilo (Set–Giu)</button>
                     </div>
                     <div id="recurring-months-grid" class="grid grid-cols-4 gap-1.5"></div>
                   </div>
@@ -579,12 +576,12 @@
   const FULL_MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
   const CATEGORIES = [
-    { id: 'bimbo', label: 'Bimbo', color: '#2e7d5b', bg: '#e5eee8' },
-    { id: 'spesa', label: 'Spesa', color: '#0284c7', bg: '#e0f2fe' },
-    { id: 'casa', label: 'Casa & Bollette', color: '#d97706', bg: '#fef3c7' },
-    { id: 'auto', label: 'Auto', color: '#4f46e5', bg: '#e0e7ff' },
-    { id: 'salute', label: 'Salute', color: '#dc2626', bg: '#fee2e2' },
-    { id: 'svago', label: 'Svago', color: '#0d9488', bg: '#ccfbf1' },
+    { id: 'bimbo', label: 'Bimbo', icon: '👶', color: '#2e7d5b', bg: '#e5eee8' },
+    { id: 'spesa', label: 'Spesa', icon: '🛒', color: '#0284c7', bg: '#e0f2fe' },
+    { id: 'casa', label: 'Casa & Bollette', icon: '🏠', color: '#d97706', bg: '#fef3c7' },
+    { id: 'auto', label: 'Auto', icon: '🚗', color: '#4f46e5', bg: '#e0e7ff' },
+    { id: 'salute', label: 'Salute', icon: '💊', color: '#dc2626', bg: '#fee2e2' },
+    { id: 'svago', label: 'Svago', icon: '✈️', color: '#0d9488', bg: '#ccfbf1' },
   ];
 
   const ALLOWED_EMAILS = {
@@ -592,12 +589,12 @@
     'francesca@email.it': 'francesca',
   };
 
-  const STORAGE_KEY = 'famiglia_budget_local_test_v1';
+  const STORAGE_KEY = 'famiglia_budget_local_test_v2';
 
   const defaultState = {
     authenticatedEmail: null,
     activeProfile: 'tu',
-    selectedMonth: 11, // Dicembre (0-indexed)
+    selectedMonth: 11,
     activeTab: 'home',
     settings: {
       salaryTu: 2000,
@@ -649,6 +646,7 @@
     goals: [
       {
         id: 'goal-1',
+        icon: '🏖️',
         title: 'Vacanza estiva in famiglia',
         target: 1800,
         saved: 650,
@@ -656,6 +654,7 @@
       },
       {
         id: 'goal-2',
+        icon: '🛡️',
         title: 'Fondo imprevisti casa & bimbo',
         target: 1200,
         saved: 420,
@@ -685,6 +684,15 @@
   let selectedCategoryId = CATEGORIES[0].id;
   let selectedRecurringMonths = [state.selectedMonth];
 
+  // Cache dei tab già renderizzati per evitare ricalcoli inutili al cambio scheda
+  const dirtyTabs = { home: true, detail: true, plan: true };
+
+  function markAllDirty() {
+    dirtyTabs.home = true;
+    dirtyTabs.detail = true;
+    dirtyTabs.plan = true;
+  }
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -709,7 +717,7 @@
     showToast._timer = setTimeout(() => {
       toast.classList.remove('opacity-100');
       toast.classList.add('opacity-0');
-    }, 2100);
+    }, 1800);
   }
 
   function getFamilyBudget() {
@@ -742,7 +750,9 @@
     if (state.authenticatedEmail && ALLOWED_EMAILS[state.authenticatedEmail]) {
       loginScreen.classList.add('hidden');
       mainApp.classList.remove('hidden');
-      renderAll();
+      markAllDirty();
+      renderHeader();
+      setActiveTab(state.activeTab || 'home', true);
     } else {
       loginScreen.classList.remove('hidden');
       mainApp.classList.add('hidden');
@@ -791,30 +801,48 @@
     syncAuthView();
   });
 
-  // ==================== NAVIGAZIONE & MESI ====================
-  function setActiveTab(tabName) {
+  // ==================== NAVIGAZIONE ISTANTANEA & MESI ====================
+  const tabEls = {
+    home: document.getElementById('tab-home'),
+    detail: document.getElementById('tab-detail'),
+    plan: document.getElementById('tab-plan'),
+  };
+  const navBtns = Array.from(document.querySelectorAll('.nav-tab-btn'));
+  const scrollContainer = document.getElementById('scroll-container');
+
+  function setActiveTab(tabName, forceRender) {
+    if (!tabEls[tabName]) tabName = 'home';
+    const changed = state.activeTab !== tabName;
     state.activeTab = tabName;
-    saveState();
 
-    ['home', 'detail', 'plan'].forEach((t) => {
-      const el = document.getElementById('tab-' + t);
-      if (el) el.classList.toggle('hidden', t !== tabName);
-    });
+    // Aggiornamento immediato classi visive senza bloccare il frame
+    for (const key in tabEls) {
+      tabEls[key].classList.toggle('hidden', key !== tabName);
+    }
 
-    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+    for (let i = 0; i < navBtns.length; i++) {
+      const btn = navBtns[i];
       const isCurrent = btn.getAttribute('data-nav') === tabName;
       btn.classList.toggle('text-sage-700', isCurrent);
       btn.classList.toggle('font-semibold', isCurrent);
       btn.classList.toggle('text-slate-400', !isCurrent);
       btn.classList.toggle('font-medium', !isCurrent);
-    });
+    }
 
-    document.getElementById('scroll-container').scrollTop = 0;
-    if (tabName === 'detail') renderDetailTab();
-    if (tabName === 'plan') renderPlanTab();
+    if (dirtyTabs[tabName] || forceRender) {
+      if (tabName === 'home') renderHomeTab();
+      else if (tabName === 'detail') renderDetailTab();
+      else if (tabName === 'plan') renderPlanTab();
+      dirtyTabs[tabName] = false;
+    }
+
+    if (changed) {
+      scrollContainer.scrollTop = 0;
+      saveState();
+    }
   }
 
-  document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+  navBtns.forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-nav')));
   });
 
@@ -829,7 +857,7 @@
     label.textContent = profLabel;
 
     const monthContainer = document.getElementById('month-selector');
-    monthContainer.innerHTML = '';
+    const frag = document.createDocumentFragment();
     MONTHS.forEach((mLabel, idx) => {
       const active = idx === state.selectedMonth;
       const btn = document.createElement('button');
@@ -839,12 +867,16 @@
         ? 'px-3 py-1.5 rounded-full bg-sage-600 text-white text-xs font-bold shrink-0 transition cursor-pointer'
         : 'px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold shrink-0 transition cursor-pointer';
       btn.addEventListener('click', () => {
+        if (state.selectedMonth === idx) return;
         state.selectedMonth = idx;
+        markAllDirty();
         saveState();
-        renderAll();
+        renderHeader();
+        setActiveTab(state.activeTab, true);
       });
-      monthContainer.appendChild(btn);
+      frag.appendChild(btn);
     });
+    monthContainer.replaceChildren(frag);
   }
 
   // ==================== RENDER HOME & CIAMBELLA ====================
@@ -890,37 +922,34 @@
     const remEl = document.getElementById('donut-remaining');
     remEl.classList.toggle('text-coralSoft-600', remaining < 0);
     remEl.classList.toggle('text-slate-900', remaining >= 0);
-    remEl.classList.remove('pulse-update');
-    void remEl.offsetWidth;
-    remEl.classList.add('pulse-update');
 
-    // Ultime 4 spese del mese
+    // Ultime 4 spese del mese con icone categoria
     const recentContainer = document.getElementById('home-recent-list');
-    recentContainer.innerHTML = '';
-
     if (monthExpenses.length === 0) {
       recentContainer.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Nessuna spesa registrata per ' + FULL_MONTHS[state.selectedMonth] + '.</p>';
       return;
     }
 
+    const frag = document.createDocumentFragment();
     monthExpenses.slice().reverse().slice(0, 4).forEach((item) => {
       const cat = getCategoryMeta(item.category);
       const row = document.createElement('div');
       row.className = 'py-2.5 flex items-center justify-between gap-3';
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold" style="background:${cat.bg};color:${cat.color}">
-            ${cat.label.slice(0, 2).toUpperCase()}
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-lg" style="background:${cat.bg}">
+            ${cat.icon}
           </div>
           <div class="min-w-0">
             <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(item.note || cat.label)}</p>
-            <p class="text-[11px] text-slate-400">${cat.label} · ${getProfileLabel(item.profile)}${item.recurring ? ' · Ricorrente' : ''}</p>
+            <p class="text-[11px] text-slate-400">${cat.label} · ${getProfileLabel(item.profile)}${item.recurring ? ' · 🔁 Ricorrente' : ''}</p>
           </div>
         </div>
         <span class="text-sm font-bold text-slate-900 shrink-0">${formatEuro(item.amount)}</span>
       `;
-      recentContainer.appendChild(row);
+      frag.appendChild(row);
     });
+    recentContainer.replaceChildren(frag);
   }
 
   // ==================== RENDER DETTAGLIO & SIMULATORE ====================
@@ -938,17 +967,13 @@
     document.getElementById('detail-variable-count').textContent = variableItems.length + (variableItems.length === 1 ? ' voce nel mese' : ' voci nel mese');
 
     // Simulatore
-    const salTuInput = document.getElementById('sim-salary-tu');
-    const salFrInput = document.getElementById('sim-salary-francesca');
-    const quotaSlider = document.getElementById('sim-quota-slider');
-
-    salTuInput.value = state.settings.salaryTu;
-    salFrInput.value = state.settings.salaryFrancesca;
-    quotaSlider.value = state.settings.quotaPercent;
+    document.getElementById('sim-salary-tu').value = state.settings.salaryTu;
+    document.getElementById('sim-salary-francesca').value = state.settings.salaryFrancesca;
+    document.getElementById('sim-quota-slider').value = state.settings.quotaPercent;
 
     updateSimulatorReadout(recSum + varSum);
 
-    // Categorie
+    // Categorie con icone
     const catTotals = {};
     CATEGORIES.forEach((c) => { catTotals[c.id] = 0; });
     monthExpenses.forEach((exp) => {
@@ -957,7 +982,7 @@
 
     const totalMonthSpent = recSum + varSum;
     const catList = document.getElementById('detail-categories-list');
-    catList.innerHTML = '';
+    const catFrag = document.createDocumentFragment();
 
     CATEGORIES
       .slice()
@@ -968,53 +993,61 @@
         const row = document.createElement('div');
         row.innerHTML = `
           <div class="flex justify-between text-xs font-semibold mb-1">
-            <span class="text-slate-700">${cat.label}</span>
+            <span class="text-slate-700 inline-flex items-center gap-1.5"><span>${cat.icon}</span><span>${cat.label}</span></span>
             <span class="text-slate-900">${formatEuro(val)} <span class="text-slate-400 font-normal">(${share}%)</span></span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300" style="width:${share}%;background:${cat.color}"></div>
+            <div class="h-full rounded-full" style="width:${share}%;background:${cat.color}"></div>
           </div>
         `;
-        catList.appendChild(row);
+        catFrag.appendChild(row);
       });
+    catList.replaceChildren(catFrag);
 
-    // Elenco completo movimenti del mese con eliminazione
+    // Elenco completo movimenti del mese con icone ed eliminazione
     const txList = document.getElementById('detail-tx-list');
     document.getElementById('detail-tx-badge').textContent = monthExpenses.length + (monthExpenses.length === 1 ? ' voce' : ' voci');
-    txList.innerHTML = '';
 
     if (monthExpenses.length === 0) {
       txList.innerHTML = '<p class="py-5 text-center text-xs text-slate-400">Nessun movimento in questo mese.</p>';
       return;
     }
 
+    const txFrag = document.createDocumentFragment();
     monthExpenses.slice().reverse().forEach((exp) => {
       const cat = getCategoryMeta(exp.category);
       const row = document.createElement('div');
-      row.className = 'py-2.5 flex items-center justify-between gap-2';
+      row.className = 'py-2.5 flex items-center justify-between gap-2.5';
       row.innerHTML = `
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(exp.note || cat.label)}</p>
-          <p class="text-[11px] text-slate-400">${cat.label} · ${getProfileLabel(exp.profile)}${exp.recurring ? ' · Ricorrente' : ''}</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-base" style="background:${cat.bg}">
+            ${cat.icon}
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(exp.note || cat.label)}</p>
+            <p class="text-[11px] text-slate-400">${cat.label} · ${getProfileLabel(exp.profile)}${exp.recurring ? ' · 🔁 Ricorrente' : ''}</p>
+          </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-xs font-bold text-slate-900">${formatEuro(exp.amount)}</span>
-          <button type="button" data-delete-id="${exp.id}" title="Elimina" class="delete-tx-btn p-1 rounded-lg text-slate-400 hover:text-coralSoft-600 hover:bg-coralSoft-50 cursor-pointer">
+          <button type="button" data-delete-id="${exp.id}" title="Elimina" class="delete-tx-btn p-1.5 rounded-lg text-slate-400 hover:text-coralSoft-600 hover:bg-coralSoft-50 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </button>
         </div>
       `;
-      txList.appendChild(row);
+      txFrag.appendChild(row);
     });
+    txList.replaceChildren(txFrag);
 
     txList.querySelectorAll('.delete-tx-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-delete-id');
         state.expenses = state.expenses.filter((x) => x.id !== id);
+        markAllDirty();
         saveState();
-        renderAll();
+        setActiveTab('detail', true);
         showToast('Spesa rimossa');
       });
     });
@@ -1036,24 +1069,24 @@
 
   document.getElementById('sim-salary-tu').addEventListener('input', (e) => {
     state.settings.salaryTu = Math.max(0, Number(e.target.value) || 0);
+    dirtyTabs.home = true;
     saveState();
-    renderHomeTab();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
 
   document.getElementById('sim-salary-francesca').addEventListener('input', (e) => {
     state.settings.salaryFrancesca = Math.max(0, Number(e.target.value) || 0);
+    dirtyTabs.home = true;
     saveState();
-    renderHomeTab();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
 
   document.getElementById('sim-quota-slider').addEventListener('input', (e) => {
     state.settings.quotaPercent = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    dirtyTabs.home = true;
     saveState();
-    renderHomeTab();
     const spent = getExpensesForMonth(state.selectedMonth).reduce((s, x) => s + (Number(x.amount) || 0), 0);
     updateSimulatorReadout(spent);
   });
@@ -1062,16 +1095,16 @@
     btn.addEventListener('click', () => {
       const delta = Number(btn.getAttribute('data-quota-delta')) || 0;
       state.settings.quotaPercent = Math.max(5, Math.min(60, (Number(state.settings.quotaPercent) || 0) + delta));
+      dirtyTabs.home = true;
       saveState();
       renderDetailTab();
-      renderHomeTab();
     });
   });
 
   // ==================== RENDER PIANIFICAZIONE ====================
   function renderPlanTab() {
     const goalsList = document.getElementById('goals-list');
-    goalsList.innerHTML = '';
+    const goalFrag = document.createDocumentFragment();
 
     state.goals.forEach((goal) => {
       const target = Math.max(1, Number(goal.target) || 1);
@@ -1085,24 +1118,28 @@
       card.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5';
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2">
-          <div>
-            <h4 class="text-xs font-bold text-slate-900">${escapeHtml(goal.title)}</h4>
-            <p class="text-[11px] text-slate-500 mt-0.5">
-              ${formatEuro(saved)} su ${formatEuro(target)} · <span class="font-semibold text-sage-700">${formatEuro(monthlyNeed)}/mese</span> per ${monthsLeft} ${monthsLeft === 1 ? 'mese' : 'mesi'}
-            </p>
+          <div class="flex items-start gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-lg shrink-0">${goal.icon || '🎯'}</span>
+            <div>
+              <h4 class="text-xs font-bold text-slate-900">${escapeHtml(goal.title)}</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                ${formatEuro(saved)} su ${formatEuro(target)} · <span class="font-semibold text-sage-700">${formatEuro(monthlyNeed)}/mese</span> per ${monthsLeft} ${monthsLeft === 1 ? 'mese' : 'mesi'}
+              </p>
+            </div>
           </div>
           <span class="text-xs font-extrabold text-slate-700">${pct}%</span>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
-          <div class="h-full rounded-full bg-sage-600 transition-all duration-300" style="width:${pct}%"></div>
+          <div class="h-full rounded-full bg-sage-600" style="width:${pct}%"></div>
         </div>
         <div class="flex items-center justify-end gap-1.5 pt-0.5">
           <button type="button" data-goal-id="${goal.id}" data-add="50" class="goal-add-btn px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:border-sage-500 text-[11px] font-bold text-slate-700 cursor-pointer">+50€</button>
           <button type="button" data-goal-id="${goal.id}" data-add="100" class="goal-add-btn px-2.5 py-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-[11px] font-bold text-white cursor-pointer">+100€</button>
         </div>
       `;
-      goalsList.appendChild(card);
+      goalFrag.appendChild(card);
     });
+    goalsList.replaceChildren(goalFrag);
 
     goalsList.querySelectorAll('.goal-add-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1120,7 +1157,7 @@
 
     // Vista annuale ricorrenze
     const annualGrid = document.getElementById('annual-recurring-grid');
-    annualGrid.innerHTML = '';
+    const annualFrag = document.createDocumentFragment();
 
     MONTHS.forEach((mShort, idx) => {
       const recTotal = state.expenses
@@ -1139,11 +1176,14 @@
       `;
       box.addEventListener('click', () => {
         state.selectedMonth = idx;
+        markAllDirty();
         saveState();
-        setActiveTab('home');
+        renderHeader();
+        setActiveTab('home', true);
       });
-      annualGrid.appendChild(box);
+      annualFrag.appendChild(box);
     });
+    annualGrid.replaceChildren(annualFrag);
   }
 
   document.getElementById('toggle-new-goal-btn').addEventListener('click', () => {
@@ -1159,6 +1199,7 @@
 
     state.goals.push({
       id: 'goal-' + Date.now(),
+      icon: '🎯',
       title,
       target,
       saved: 0,
@@ -1179,26 +1220,27 @@
 
   function renderCategoryPicker() {
     const picker = document.getElementById('category-picker');
-    picker.innerHTML = '';
+    const frag = document.createDocumentFragment();
     CATEGORIES.forEach((cat) => {
       const active = cat.id === selectedCategoryId;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = active
-        ? 'py-2.5 px-2 rounded-2xl border-2 border-sage-600 bg-sage-50 text-sage-900 text-xs font-bold text-center transition cursor-pointer'
-        : 'py-2.5 px-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition cursor-pointer';
-      btn.textContent = cat.label;
+        ? 'py-2.5 px-2 rounded-2xl border-2 border-sage-600 bg-sage-50 text-sage-900 text-xs font-bold flex flex-col items-center gap-1 cursor-pointer'
+        : 'py-2.5 px-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex flex-col items-center gap-1 cursor-pointer';
+      btn.innerHTML = `<span class="text-lg leading-none">${cat.icon}</span><span>${cat.label}</span>`;
       btn.addEventListener('click', () => {
         selectedCategoryId = cat.id;
         renderCategoryPicker();
       });
-      picker.appendChild(btn);
+      frag.appendChild(btn);
     });
+    picker.replaceChildren(frag);
   }
 
   function renderRecurringMonthsGrid() {
     const grid = document.getElementById('recurring-months-grid');
-    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
     MONTHS.forEach((mShort, idx) => {
       const checked = selectedRecurringMonths.includes(idx);
       const btn = document.createElement('button');
@@ -1215,8 +1257,9 @@
         }
         renderRecurringMonthsGrid();
       });
-      grid.appendChild(btn);
+      frag.appendChild(btn);
     });
+    grid.replaceChildren(frag);
   }
 
   function openExpenseSheet() {
@@ -1236,7 +1279,7 @@
       sheetPanel.classList.remove('closed');
       sheetPanel.classList.add('open');
     });
-    setTimeout(() => document.getElementById('expense-amount-input').focus(), 180);
+    setTimeout(() => document.getElementById('expense-amount-input').focus(), 160);
   }
 
   function closeExpenseSheet() {
@@ -1244,7 +1287,7 @@
     sheetPanel.classList.add('closed');
     setTimeout(() => {
       sheetBackdrop.classList.add('hidden');
-    }, 240);
+    }, 220);
   }
 
   document.getElementById('open-add-expense-btn').addEventListener('click', openExpenseSheet);
@@ -1308,10 +1351,11 @@
       months: monthsList,
     });
 
+    markAllDirty();
     saveState();
     closeExpenseSheet();
-    renderAll();
-    showToast(isRecurring ? 'Spesa ricorrente salvata' : 'Spesa aggiunta');
+    setActiveTab(state.activeTab, true);
+    showToast(isRecurring ? '🔁 Spesa ricorrente salvata' : '✅ Spesa aggiunta');
   });
 
   function escapeHtml(str) {
@@ -1322,13 +1366,6 @@
       '"': '&quot;',
       "'": '&#39;',
     }[ch]));
-  }
-
-  function renderAll() {
-    renderHeader();
-    renderHomeTab();
-    if (state.activeTab === 'detail') renderDetailTab();
-    if (state.activeTab === 'plan') renderPlanTab();
   }
 
   syncAuthView();
