@@ -54,7 +54,7 @@
   }
 
   .safe-bottom {
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -104,7 +104,7 @@
 <body class="flex items-center justify-center min-h-[100dvh] lg:p-5">
 
   <!-- Contenitore App -->
-  <div id="app-shell" class="relative w-full min-h-[100dvh] lg:w-[420px] lg:min-h-0 lg:h-[860px] lg:max-h-[94dvh] bg-[#f7f9f8] lg:rounded-[40px] lg:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] lg:border-[7px] lg:border-slate-900 flex flex-col overflow-hidden">
+  <div id="app-shell" class="relative w-full h-[100dvh] lg:w-[420px] lg:h-[860px] lg:max-h-[94dvh] bg-[#f7f9f8] lg:rounded-[40px] lg:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] lg:border-[7px] lg:border-slate-900 flex flex-col overflow-hidden">
 
     <!-- ==================== SCHERMATA LOGIN EMAIL (TEST LOCALE) ==================== -->
     <section id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-sage-50 via-white to-white overflow-y-auto">
@@ -194,19 +194,19 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button
-              id="profile-switch-btn"
-              type="button"
-              title="Cambia profilo di test"
-              class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-sage-50 hover:bg-sage-100 border border-sage-200/70 text-xs font-semibold text-sage-800 transition cursor-pointer"
+            <!-- Badge Profilo Autenticato (sola lettura, cambio profilo solo da login/logout) -->
+            <div
+              id="active-user-badge"
+              title="Profilo autenticato. Usa Esci per cambiare utente."
+              class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-sage-50 border border-sage-200/70 text-xs font-semibold text-sage-800 select-none"
             >
               <span id="active-user-avatar" class="w-5 h-5 rounded-full bg-sage-600 text-white text-[10px] font-bold flex items-center justify-center">T</span>
               <span id="active-user-label">Tu</span>
-            </button>
+            </div>
             <button
               id="logout-btn"
               type="button"
-              title="Esci"
+              title="Esci e cambia profilo"
               class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -220,8 +220,8 @@
         <div id="month-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </header>
 
-      <!-- Area Contenuto Scorrevole -->
-      <main id="scroll-container" class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
+      <!-- Area Contenuto Scorrevole (sopra la barra fissa in fondo) -->
+      <main id="scroll-container" class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-8">
 
         <!-- ---------------- TAB 1: HOME ---------------- -->
         <div id="tab-home" class="tab-view space-y-4">
@@ -285,6 +285,18 @@
               </svg>
             </button>
           </section>
+
+          <!-- Pulsante Aggiungi Spesa subito visibile sopra "Ultime spese" -->
+          <button
+            id="home-add-expense-btn"
+            type="button"
+            class="w-full py-3.5 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-sage-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Aggiungi spesa</span>
+          </button>
 
           <!-- Ultime Spese del Mese -->
           <section class="bg-white rounded-3xl p-4 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] border border-slate-100">
@@ -422,45 +434,44 @@
 
       </main>
 
-      <!-- Pulsante Fluttuante + Aggiungi Spesa -->
-      <div class="absolute bottom-16 right-4 z-20">
+      <!-- Barra di Navigazione Inferiore Sempre Visibile con Pulsante Aggiungi Spesa a tutta larghezza -->
+      <div class="bg-white border-t border-slate-100 px-3 pt-2.5 safe-bottom shrink-0 z-20 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.08)]">
+        <!-- Pulsante Aggiungi Spesa adattato a tutta la larghezza della barra in fondo -->
         <button
           id="open-add-expense-btn"
           type="button"
-          class="h-14 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-95 text-white font-bold text-sm shadow-xl shadow-sage-600/30 flex items-center gap-2 transition cursor-pointer"
+          class="w-full h-11 mb-2 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-sage-600/25 flex items-center justify-center gap-2 transition cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span>Aggiungi spesa</span>
         </button>
-      </div>
 
-      <!-- Barra di Navigazione Inferiore (3 Viste) -->
-      <nav class="bg-white border-t border-slate-100 px-2 pt-1.5 safe-bottom shrink-0 z-10">
-        <div class="grid grid-cols-3 gap-1">
-          <button data-nav="home" type="button" class="nav-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-sage-700 font-semibold text-[11px] cursor-pointer">
+        <!-- Barra delle Tab Home / Dettaglio / Pianifica sempre visibile -->
+        <nav aria-label="Navigazione principale" class="grid grid-cols-3 gap-1">
+          <button data-nav="home" type="button" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-sage-700 font-semibold text-[11px] cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
             </svg>
             <span>Home</span>
           </button>
 
-          <button data-nav="detail" type="button" class="nav-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-medium text-[11px] cursor-pointer">
+          <button data-nav="detail" type="button" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-medium text-[11px] cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11 3v18m-7-7v7m14-11v11" />
             </svg>
             <span>Dettaglio</span>
           </button>
 
-          <button data-nav="plan" type="button" class="nav-tab-btn py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-medium text-[11px] cursor-pointer">
+          <button data-nav="plan" type="button" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-medium text-[11px] cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
             <span>Pianifica</span>
           </button>
-        </div>
-      </nav>
+        </nav>
+      </div>
 
       <!-- ==================== BOTTOM SHEET: AGGIUNGI SPESA ==================== -->
       <div id="expense-sheet-backdrop" class="sheet-backdrop hidden fixed inset-0 bg-slate-900/45 z-30 flex items-end justify-center">
@@ -562,6 +573,40 @@
         </div>
       </div>
 
+      <!-- ==================== MODAL POP-UP CONFERMA ELIMINAZIONE SPESA ==================== -->
+      <div id="delete-confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-coralSoft-100 text-coralSoft-600 flex items-center justify-center text-lg shrink-0">
+              🗑️
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Eliminare questa spesa?</h3>
+              <p id="delete-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Sei sicuro di voler rimuovere questa voce?
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              id="cancel-delete-btn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              id="confirm-delete-btn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-coralSoft-600 hover:bg-coralSoft-500 text-xs font-bold text-white shadow-sm transition cursor-pointer"
+            >
+              Sì, elimina
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Toast Feedback -->
       <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
         <div id="toast-text" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
@@ -576,7 +621,7 @@
   const FULL_MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
   const CATEGORIES = [
-    { id: 'bimbo', label: 'Bimbo', icon: '👶', color: '#2e7d5b', bg: '#e5eee8' },
+    { id: 'bimbo', label: 'Tommaso', icon: '👶', color: '#2e7d5b', bg: '#e5eee8' },
     { id: 'spesa', label: 'Spesa', icon: '🛒', color: '#0284c7', bg: '#e0f2fe' },
     { id: 'casa', label: 'Casa & Bollette', icon: '🏠', color: '#d97706', bg: '#fef3c7' },
     { id: 'auto', label: 'Auto', icon: '🚗', color: '#4f46e5', bg: '#e0e7ff' },
@@ -589,7 +634,7 @@
     'francesca@email.it': 'francesca',
   };
 
-  const STORAGE_KEY = 'famiglia_budget_local_test_v2';
+  const STORAGE_KEY = 'famiglia_budget_local_test_v3';
 
   const defaultState = {
     authenticatedEmail: null,
@@ -655,7 +700,7 @@
       {
         id: 'goal-2',
         icon: '🛡️',
-        title: 'Fondo imprevisti casa & bimbo',
+        title: 'Fondo imprevisti casa & Tommaso',
         target: 1200,
         saved: 420,
         monthsLeft: 5,
@@ -683,8 +728,8 @@
   let state = loadState();
   let selectedCategoryId = CATEGORIES[0].id;
   let selectedRecurringMonths = [state.selectedMonth];
+  let pendingDeleteExpenseId = null;
 
-  // Cache dei tab già renderizzati per evitare ricalcoli inutili al cambio scheda
   const dirtyTabs = { home: true, detail: true, plan: true };
 
   function markAllDirty() {
@@ -743,7 +788,7 @@
     return profileKey === 'francesca' ? 'Francesca' : 'Tu';
   }
 
-  // ==================== AUTH LOCALE ====================
+  // ==================== AUTH LOCALE (SOLO DA SCHERMATA LOGIN) ====================
   function syncAuthView() {
     const loginScreen = document.getElementById('login-screen');
     const mainApp = document.getElementById('main-app');
@@ -787,14 +832,6 @@
     });
   });
 
-  document.getElementById('profile-switch-btn').addEventListener('click', () => {
-    state.activeProfile = state.activeProfile === 'tu' ? 'francesca' : 'tu';
-    state.authenticatedEmail = state.activeProfile === 'tu' ? 'tu@email.it' : 'francesca@email.it';
-    saveState();
-    renderHeader();
-    showToast('Profilo attivo: ' + getProfileLabel(state.activeProfile));
-  });
-
   document.getElementById('logout-btn').addEventListener('click', () => {
     state.authenticatedEmail = null;
     saveState();
@@ -815,7 +852,6 @@
     const changed = state.activeTab !== tabName;
     state.activeTab = tabName;
 
-    // Aggiornamento immediato classi visive senza bloccare il frame
     for (const key in tabEls) {
       tabEls[key].classList.toggle('hidden', key !== tabName);
     }
@@ -923,7 +959,7 @@
     remEl.classList.toggle('text-coralSoft-600', remaining < 0);
     remEl.classList.toggle('text-slate-900', remaining >= 0);
 
-    // Ultime 4 spese del mese con icone categoria
+    // Ultime 4 spese del mese
     const recentContainer = document.getElementById('home-recent-list');
     if (monthExpenses.length === 0) {
       recentContainer.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Nessuna spesa registrata per ' + FULL_MONTHS[state.selectedMonth] + '.</p>';
@@ -951,6 +987,39 @@
     });
     recentContainer.replaceChildren(frag);
   }
+
+  // ==================== POP-UP CONFERMA ELIMINAZIONE SPESA ====================
+  const deleteModal = document.getElementById('delete-confirm-modal');
+  const deleteDescEl = document.getElementById('delete-confirm-desc');
+
+  function openDeleteConfirmModal(expense) {
+    pendingDeleteExpenseId = expense.id;
+    const cat = getCategoryMeta(expense.category);
+    const label = expense.note ? `${expense.note} (${cat.label})` : cat.label;
+    deleteDescEl.textContent = `Vuoi eliminare "${label}" di ${formatEuro(expense.amount)}? L'azione aggiornerà subito il budget.`;
+    deleteModal.classList.remove('hidden');
+  }
+
+  function closeDeleteConfirmModal() {
+    pendingDeleteExpenseId = null;
+    deleteModal.classList.add('hidden');
+  }
+
+  document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteConfirmModal);
+
+  deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeDeleteConfirmModal();
+  });
+
+  document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+    if (!pendingDeleteExpenseId) return;
+    state.expenses = state.expenses.filter((x) => x.id !== pendingDeleteExpenseId);
+    closeDeleteConfirmModal();
+    markAllDirty();
+    saveState();
+    setActiveTab(state.activeTab, true);
+    showToast('🗑️ Spesa eliminata');
+  });
 
   // ==================== RENDER DETTAGLIO & SIMULATORE ====================
   function renderDetailTab() {
@@ -1004,7 +1073,7 @@
       });
     catList.replaceChildren(catFrag);
 
-    // Elenco completo movimenti del mese con icone ed eliminazione
+    // Elenco completo movimenti del mese con conferma eliminazione
     const txList = document.getElementById('detail-tx-list');
     document.getElementById('detail-tx-badge').textContent = monthExpenses.length + (monthExpenses.length === 1 ? ' voce' : ' voci');
 
@@ -1044,11 +1113,10 @@
     txList.querySelectorAll('.delete-tx-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-delete-id');
-        state.expenses = state.expenses.filter((x) => x.id !== id);
-        markAllDirty();
-        saveState();
-        setActiveTab('detail', true);
-        showToast('Spesa rimossa');
+        const targetExp = state.expenses.find((x) => x.id === id);
+        if (targetExp) {
+          openDeleteConfirmModal(targetExp);
+        }
       });
     });
   }
@@ -1291,6 +1359,7 @@
   }
 
   document.getElementById('open-add-expense-btn').addEventListener('click', openExpenseSheet);
+  document.getElementById('home-add-expense-btn').addEventListener('click', openExpenseSheet);
   document.getElementById('close-expense-sheet-btn').addEventListener('click', closeExpenseSheet);
 
   sheetBackdrop.addEventListener('click', (e) => {
